@@ -20,23 +20,23 @@ export default function FlightCompareModal({
   };
 
   const getRiskBadge = (level: string) => {
-    if (level === 'Low') {
+    if (level === 'High') {
       return (
-        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          Low Risk
+        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-white text-black border border-white">
+          High Risk
         </span>
       );
     }
     if (level === 'Moderate') {
       return (
-        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-800 text-zinc-200 border border-zinc-600">
           Moderate Risk
         </span>
       );
     }
     return (
-      <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
-        High Risk
+      <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-900 text-zinc-300 border border-zinc-700">
+        Low Risk
       </span>
     );
   };
@@ -50,14 +50,14 @@ export default function FlightCompareModal({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-white">
-                Flight Disruption Risk & Value Comparison
+                Flight Disruption Risk, Seat Availability &amp; Value Comparison
               </h2>
               <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-xs font-semibold border border-zinc-700">
                 {flights.length} Flights Selected
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Multi-criteria side-by-side evaluation balancing price, journey speed, and calibrated probability predictions
+              Multi-criteria side-by-side evaluation balancing price, open seats, speed, and calibrated probabilities
             </p>
           </div>
           
@@ -112,7 +112,7 @@ export default function FlightCompareModal({
 
                   <div className="mt-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="w-7 h-7 rounded-md bg-zinc-900 flex items-center justify-center font-bold text-xs text-white border border-zinc-800">
+                      <span className="w-7 h-7 rounded-md bg-white text-black flex items-center justify-center font-bold text-xs">
                         {fl.airline?.code}
                       </span>
                       <div>
@@ -121,16 +121,20 @@ export default function FlightCompareModal({
                       </div>
                     </div>
 
-                    <div className="text-xl font-bold text-white mt-2">
+                    <div className="text-xl font-bold text-white font-mono mt-2">
                       ₹{fl.price_inr?.toLocaleString('en-IN')}
                     </div>
-                    <span className="text-[10px] text-zinc-500 block">{fl.cabin_class}</span>
+                    <span className="text-[10px] text-zinc-400 block">{fl.cabin_class}</span>
                   </div>
 
                   <div className="mt-3 pt-2.5 border-t border-zinc-800/80 space-y-1.5 text-xs">
                     <div className="flex justify-between">
                       <span className="text-zinc-400">Schedule:</span>
-                      <span className="font-medium text-white">{fl.dep_time} - {fl.arr_time}</span>
+                      <span className="font-medium text-white font-mono">{fl.dep_time} - {fl.arr_time}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-zinc-400">Seats:</span>
+                      <span className="font-bold text-white font-mono">{fl.seats_status || `AVL ${fl.seats_left}`}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-zinc-400">Duration:</span>
@@ -151,32 +155,32 @@ export default function FlightCompareModal({
                     <div className="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden flex border border-zinc-800">
                       <div
                         style={{ width: `${fl.prediction?.probabilities?.ontime}%` }}
-                        className="bg-emerald-500 h-full"
+                        className="bg-white h-full"
                         title={`On-Time: ${fl.prediction?.probabilities?.ontime}%`}
                       ></div>
                       <div
                         style={{ width: `${fl.prediction?.probabilities?.delayed}%` }}
-                        className="bg-amber-500 h-full"
+                        className="bg-zinc-400 h-full"
                         title={`Delayed: ${fl.prediction?.probabilities?.delayed}%`}
                       ></div>
                       <div
                         style={{ width: `${fl.prediction?.probabilities?.cancelled}%` }}
-                        className="bg-rose-500 h-full"
+                        className="bg-zinc-700 h-full"
                         title={`Cancelled: ${fl.prediction?.probabilities?.cancelled}%`}
                       ></div>
                     </div>
 
                     <div className="grid grid-cols-3 text-center text-[10px] pt-1 text-zinc-400">
                       <div>
-                        <strong className="text-emerald-400 block">{fl.prediction?.probabilities?.ontime}%</strong>
+                        <strong className="text-white block">{fl.prediction?.probabilities?.ontime}%</strong>
                         <span>On-Time</span>
                       </div>
                       <div>
-                        <strong className="text-amber-400 block">{fl.prediction?.probabilities?.delayed}%</strong>
+                        <strong className="text-zinc-200 block">{fl.prediction?.probabilities?.delayed}%</strong>
                         <span>Delayed</span>
                       </div>
                       <div>
-                        <strong className="text-rose-400 block">{fl.prediction?.probabilities?.cancelled}%</strong>
+                        <strong className="text-zinc-400 block">{fl.prediction?.probabilities?.cancelled}%</strong>
                         <span>Cancelled</span>
                       </div>
                     </div>
@@ -189,7 +193,7 @@ export default function FlightCompareModal({
                       rel="noopener noreferrer"
                       className="w-full py-1.5 bg-white hover:bg-zinc-200 text-black rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition shadow-sm cursor-pointer"
                     >
-                      <span>Search on MMT</span>
+                      <span>Book on MMT</span>
                     </a>
                   </div>
 
@@ -199,7 +203,6 @@ export default function FlightCompareModal({
 
           </div>
         </div>
-
       </div>
     </div>
   );

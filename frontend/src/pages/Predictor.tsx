@@ -1,8 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   MapPin, ArrowRight, Loader2, Info, Search,
   Calendar, Clock, AlertTriangle, ShieldCheck
 } from 'lucide-react';
+import { animate, stagger } from 'animejs';
 
 function AirportAutocomplete({ label, value, onChange }: { label: string, value: string, onChange: (val: string) => void }) {
   const [query, setQuery] = useState(value);
@@ -80,6 +81,22 @@ export default function Predictor() {
 
   const dateInputRef = useRef<HTMLInputElement>(null);
   const timeInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (result) {
+      try {
+        animate('.anime-pred-card', {
+          opacity: [0, 1],
+          translateY: [14, 0],
+          duration: 450,
+          delay: stagger(60),
+          ease: 'outExpo'
+        });
+      } catch {
+        // ignore fallback
+      }
+    }
+  }, [result]);
 
   const handlePredict = async () => {
     setLoading(true);
@@ -192,7 +209,7 @@ export default function Predictor() {
     const carrierNames: Record<string, string> = {
       '6E': 'IndiGo',
       'AI': 'Air India',
-      'UK': 'Vistara',
+      'IX': 'Air India Express',
       'QP': 'Akasa Air',
       'SG': 'SpiceJet',
       'AA': 'American Airlines',
@@ -249,12 +266,12 @@ export default function Predictor() {
                 <select
                   value={carrier}
                   onChange={e => setCarrier(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-zinc-500 transition text-xs font-medium cursor-pointer"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-zinc-500 transition text-xs font-medium cursor-pointer [color-scheme:dark]"
                 >
                   <option value="AI">Air India (AI) - Full Service Carrier</option>
                   <option value="6E">IndiGo (6E) - High Domestic OTP</option>
-                  <option value="UK">Vistara (UK) - Premium Service</option>
                   <option value="QP">Akasa Air (QP) - DGCA Benchmark</option>
+                  <option value="IX">Air India Express (IX) - DGCA Benchmark</option>
                   <option value="SG">SpiceJet (SG) - Budget Carrier</option>
                   <option value="AA">American Airlines (AA) - BTS Benchmark</option>
                   <option value="DL">Delta Air Lines (DL) - BTS Benchmark</option>
@@ -299,7 +316,7 @@ export default function Predictor() {
                 <select
                   value={weatherPreset}
                   onChange={e => setWeatherPreset(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-zinc-500 transition text-xs font-medium cursor-pointer"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-zinc-500 transition text-xs font-medium cursor-pointer [color-scheme:dark]"
                 >
                   <option value="clear">Clear / Favorable Conditions</option>
                   <option value="moderate">Moderate Rain & Adverse Winds (26 km/h)</option>
@@ -320,7 +337,7 @@ export default function Predictor() {
               </button>
 
               {errorMsg && (
-                <div className="text-rose-400 text-xs p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20">
+                <div className="text-white text-xs p-2.5 rounded-lg bg-zinc-900 border border-white/40">
                   {errorMsg}
                 </div>
               )}
@@ -342,11 +359,11 @@ export default function Predictor() {
               {/* Top Probabilities Grid */}
               <div className="grid md:grid-cols-3 gap-3">
                 
-                <div className="bg-[#121214] border border-zinc-800 p-5 rounded-xl flex flex-col items-center justify-center text-center">
+                <div className="anime-pred-card bg-[#121214] border border-zinc-800 p-5 rounded-xl flex flex-col items-center justify-center text-center">
                   <span className="text-zinc-400 text-[11px] font-medium uppercase tracking-wider mb-1">
                     On-Time Probability
                   </span>
-                  <span className="text-3xl font-bold text-emerald-400">
+                  <span className="text-3xl font-bold text-white font-mono">
                     {(result.probabilities.ontime.probability * 100).toFixed(1)}%
                   </span>
                   <span className="text-[11px] text-zinc-400 mt-1">
@@ -357,11 +374,11 @@ export default function Predictor() {
                   </span>
                 </div>
 
-                <div className="bg-[#121214] border border-zinc-800 p-5 rounded-xl flex flex-col items-center justify-center text-center">
+                <div className="anime-pred-card bg-[#121214] border border-zinc-800 p-5 rounded-xl flex flex-col items-center justify-center text-center">
                   <span className="text-zinc-400 text-[11px] font-medium uppercase tracking-wider mb-1">
                     Delay Risk (&gt;15 min)
                   </span>
-                  <span className="text-3xl font-bold text-amber-400">
+                  <span className="text-3xl font-bold text-zinc-200 font-mono">
                     {(result.probabilities.delayed.probability * 100).toFixed(1)}%
                   </span>
                   <span className="text-[11px] text-zinc-400 mt-1">
@@ -372,11 +389,11 @@ export default function Predictor() {
                   </span>
                 </div>
 
-                <div className="bg-[#121214] border border-zinc-800 p-5 rounded-xl flex flex-col items-center justify-center text-center">
+                <div className="anime-pred-card bg-[#121214] border border-zinc-800 p-5 rounded-xl flex flex-col items-center justify-center text-center">
                   <span className="text-zinc-400 text-[11px] font-medium uppercase tracking-wider mb-1">
                     Expected Delay
                   </span>
-                  <span className="text-3xl font-bold text-white">
+                  <span className="text-3xl font-bold text-white font-mono">
                     +{result.expected_delay.expected_delay_minutes} <span className="text-sm font-semibold text-zinc-400">min</span>
                   </span>
                   <span className="text-[11px] text-zinc-400 mt-1">
@@ -390,10 +407,10 @@ export default function Predictor() {
               </div>
 
               {/* Segmented Probability Bar */}
-              <div className="p-4 rounded-xl bg-[#121214] border border-zinc-800">
+              <div className="anime-pred-card p-4 rounded-xl bg-[#121214] border border-zinc-800">
                 <div className="flex items-center justify-between mb-2 text-xs">
                   <span className="font-semibold text-zinc-300">Probability Distribution</span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-md font-semibold bg-zinc-900 border border-zinc-700 text-zinc-200">
+                  <span className="text-xs px-2.5 py-0.5 rounded-md font-semibold bg-zinc-900 border border-zinc-700 text-white">
                     {result.probabilities.delayed.probability < 0.25 ? 'Low Disruption Risk' : result.probabilities.delayed.probability < 0.45 ? 'Moderate Disruption Risk' : 'High Disruption Risk'}
                   </span>
                 </div>
@@ -401,35 +418,35 @@ export default function Predictor() {
                 <div className="w-full h-2.5 rounded-full bg-zinc-900 overflow-hidden flex border border-zinc-800">
                   <div
                     style={{ width: `${result.probabilities.ontime.probability * 100}%` }}
-                    className="bg-emerald-500 h-full"
+                    className="bg-white h-full"
                     title={`On-Time: ${(result.probabilities.ontime.probability * 100).toFixed(1)}%`}
                   ></div>
                   <div
                     style={{ width: `${result.probabilities.delayed.probability * 100}%` }}
-                    className="bg-amber-500 h-full"
+                    className="bg-zinc-400 h-full"
                     title={`Delayed: ${(result.probabilities.delayed.probability * 100).toFixed(1)}%`}
                   ></div>
                   <div
                     style={{ width: `${result.probabilities.cancelled.probability * 100}%` }}
-                    className="bg-rose-500 h-full"
+                    className="bg-zinc-700 h-full"
                     title={`Cancelled: ${(result.probabilities.cancelled.probability * 100).toFixed(1)}%`}
                   ></div>
                 </div>
 
                 <div className="flex justify-between text-xs text-zinc-400 pt-2">
-                  <span>On-Time: <strong className="text-emerald-400 font-semibold">{(result.probabilities.ontime.probability * 100).toFixed(1)}%</strong></span>
-                  <span>Delayed: <strong className="text-amber-400 font-semibold">{(result.probabilities.delayed.probability * 100).toFixed(1)}%</strong></span>
-                  <span>Cancelled: <strong className="text-rose-400 font-semibold">{(result.probabilities.cancelled.probability * 100).toFixed(1)}%</strong></span>
+                  <span>On-Time: <strong className="text-white font-semibold">{(result.probabilities.ontime.probability * 100).toFixed(1)}%</strong></span>
+                  <span>Delayed: <strong className="text-zinc-200 font-semibold">{(result.probabilities.delayed.probability * 100).toFixed(1)}%</strong></span>
+                  <span>Cancelled: <strong className="text-zinc-400 font-semibold">{(result.probabilities.cancelled.probability * 100).toFixed(1)}%</strong></span>
                 </div>
               </div>
 
-              {/* 🌟 USER REQUEST: REASONS WHY IT MIGHT GET DELAYED */}
-              <div className="p-5 rounded-xl bg-[#121214] border border-zinc-800 space-y-3.5">
+              {/* REASONS WHY IT MIGHT GET DELAYED */}
+              <div className="anime-pred-card p-5 rounded-xl bg-[#121214] border border-zinc-800 space-y-3.5">
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle size={15} className="text-amber-400" />
+                    <AlertTriangle size={15} className="text-white" />
                     <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
-                      Primary Delay Risk Drivers & Operational Attribution
+                      Primary Delay Risk Drivers &amp; Operational Attribution
                     </h4>
                   </div>
                   <span className="text-[11px] text-zinc-400">
@@ -442,7 +459,7 @@ export default function Predictor() {
                     <div key={idx} className="p-3 bg-zinc-950 border border-zinc-800/80 rounded-lg flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-left">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-zinc-200">{r.factor}</span>
+                          <span className="text-xs font-semibold text-white">{r.factor}</span>
                         </div>
                         <p className="text-xs text-zinc-400 leading-relaxed max-w-xl">
                           {r.explanation}
@@ -450,9 +467,9 @@ export default function Predictor() {
                       </div>
                       <span className={`text-[11px] font-semibold px-2 py-0.5 rounded border self-start whitespace-nowrap ${
                         r.severity === 'critical'
-                          ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                          ? 'bg-white text-black border-white font-bold'
                           : r.severity === 'high'
-                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                          ? 'bg-zinc-800 text-white border-zinc-600'
                           : 'bg-zinc-900 text-zinc-300 border-zinc-800'
                       }`}>
                         {r.impact}

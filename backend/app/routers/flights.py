@@ -28,11 +28,12 @@ class FlightSearchRequest(BaseModel):
 @router.post("/search")
 def search_flights(req: FlightSearchRequest):
     try:
-        pax_dict = req.passengers.dict() if req.passengers else {"adults": 1, "children": 0, "infants": 0}
+        pax_dict = req.passengers.model_dump() if req.passengers else {"adults": 1, "children": 0, "infants": 0}
         results = flight_search_service.search_flights(
             origin_iata=req.origin,
             dest_iata=req.destination,
             dep_date=req.departure_date,
+            return_date=req.return_date,
             cabin_class=req.cabin_class,
             trip_type=req.trip_type,
             passengers=pax_dict,

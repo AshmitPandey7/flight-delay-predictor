@@ -4,8 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.routers import predict, weather, schedule, airports, stats, probability_lab, insights, model_eval, flights, user
 
 app = FastAPI(
-    title="Flight Delay & Cancellation Probability Predictor",
-    description="Flight Delay & Cancellation Probability Predictor Backend API",
+    title="Flytics • Flight Delay & Cancellation Probability Predictor",
+    description="Flytics Aviation Intelligence Backend API",
     version="1.0.0"
 )
 
@@ -30,4 +30,4 @@ app.include_router(user.router)
 
 @app.get("/")
 def root():
-    return {"status": "online", "message": "Flight Predictor API is running."}
+    return {"status": "online", "message": "Flytics Flight Intelligence API is running."}

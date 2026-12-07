@@ -237,9 +237,9 @@ export default function FlightSearchWidget({
             </button>
           </div>
 
-          <div className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 bg-zinc-900/80 px-3 py-1 rounded-md border border-zinc-800">
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>Live Probability Engine Active</span>
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-zinc-300 bg-zinc-900/80 px-3 py-1 rounded-md border border-zinc-800">
+            <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            <span>Live Seat &amp; Probability Engine Active</span>
           </div>
         </div>
 

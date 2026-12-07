@@ -96,14 +96,25 @@ def test_flight_search_chennai_to_mumbai():
     assert "booking_links" in first_fl
     assert any(f.get("is_smart_recommended") for f in data["flights"])
 
-def test_faculty_demo_login():
-    response = client.post("/api/user/login", json={"is_faculty_demo": True})
+def test_user_login_and_registration():
+    response = client.post("/api/user/login", json={"email": "ashmit@flytics.in", "password": "secret"})
     assert response.status_code == 200
     data = response.json()
     assert "token" in data
-    assert data["user"]["is_demo"] is True
-    assert data["user"]["name"] == "Dr. Sharma"
+    assert data["user"]["email"] == "ashmit@flytics.in"
     assert data["user"]["preferences"]["preferred_origin"] == "MAA"
+
+    reg_res = client.post("/api/user/register", json={
+        "name": "Ashmit Pandey",
+        "email": "ashmit.pandey@flytics.in",
+        "password": "secret",
+        "preferred_origin": "DEL",
+        "cabin_class": "Business"
+    })
+    assert reg_res.status_code == 200
+    reg_data = reg_res.json()
+    assert reg_data["user"]["name"] == "Ashmit Pandey"
+    assert reg_data["user"]["preferences"]["preferred_origin"] == "DEL"
 
 def test_flight_comparison():
     search_res = client.post("/api/flights/search", json={

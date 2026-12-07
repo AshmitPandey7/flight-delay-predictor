@@ -57,13 +57,8 @@ export default function UserProfileDrawer({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold text-white text-sm">{user?.name || 'Traveler'}</h3>
-                {user?.is_demo && (
-                  <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700 text-[10px] font-medium">
-                    Demo Mode
-                  </span>
-                )}
               </div>
-              <p className="text-xs text-zinc-500">{user?.email || 'traveler@aero.local'}</p>
+              <p className="text-xs text-zinc-500">{user?.email || 'account@flytics.in'}</p>
             </div>
           </div>
           <button
@@ -174,8 +169,8 @@ export default function UserProfileDrawer({
                 >
                   <option value="6E">IndiGo (6E) - High OTP</option>
                   <option value="AI">Air India (AI)</option>
-                  <option value="UK">Vistara (UK) - Premium Service</option>
                   <option value="QP">Akasa Air (QP)</option>
+                  <option value="IX">Air India Express (IX)</option>
                   <option value="SG">SpiceJet (SG)</option>
                 </select>
               </div>
@@ -266,7 +261,7 @@ export default function UserProfileDrawer({
                         {fl.route} at {fl.dep_time} • ₹{fl.price_inr?.toLocaleString('en-IN')}
                       </p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[11px] font-semibold text-emerald-400">
+                        <span className="text-[11px] font-semibold text-white">
                           {fl.ontime_pct}% On-Time
                         </span>
                         <span className="text-[10px] px-1 py-0.2 rounded bg-zinc-900 text-zinc-300 border border-zinc-800">
@@ -297,15 +292,15 @@ export default function UserProfileDrawer({
                     <div className="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-zinc-850 text-center text-xs">
                       <div className="bg-zinc-900 p-1 rounded border border-zinc-800">
                         <span className="text-[10px] text-zinc-400 block">On-Time</span>
-                        <span className="font-semibold text-emerald-400">{item.ontime_prob}</span>
+                        <span className="font-semibold text-white">{item.ontime_prob}</span>
                       </div>
                       <div className="bg-zinc-900 p-1 rounded border border-zinc-800">
                         <span className="text-[10px] text-zinc-400 block">Delayed</span>
-                        <span className="font-semibold text-amber-400">{item.delayed_prob}</span>
+                        <span className="font-semibold text-zinc-200">{item.delayed_prob}</span>
                       </div>
                       <div className="bg-zinc-900 p-1 rounded border border-zinc-800">
                         <span className="text-[10px] text-zinc-400 block">Cancelled</span>
-                        <span className="font-semibold text-rose-400">{item.cancelled_prob}</span>
+                        <span className="font-semibold text-zinc-400">{item.cancelled_prob}</span>
                       </div>
                     </div>
                   </div>
@@ -327,7 +322,7 @@ export default function UserProfileDrawer({
               onLogout();
               onClose();
             }}
-            className="flex items-center gap-1.5 text-xs text-rose-400 hover:text-rose-300 font-medium px-2.5 py-1 rounded-md hover:bg-zinc-900 transition cursor-pointer"
+            className="flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white font-medium px-2.5 py-1 rounded-md hover:bg-zinc-900 transition cursor-pointer"
           >
             <LogOut size={13} />
             <span>Sign Out</span>

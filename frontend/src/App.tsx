@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plane, BarChart2, CloudRain, Microscope, GraduationCap, LogIn, Compass } from 'lucide-react';
+import { Plane, BarChart2, CloudRain, Microscope, LogIn, Compass } from 'lucide-react';
 import Home from './pages/Home';
 import FlightSearch from './pages/FlightSearch';
 import Predictor from './pages/Predictor';
@@ -11,7 +11,7 @@ import UserProfileDrawer from './components/UserProfileDrawer';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return localStorage.getItem('aero_auth') === 'true';
+    return localStorage.getItem('flytics_auth') === 'true';
   });
   const [currentPage, setCurrentPage] = useState('home');
   const [flightSearchParams, setFlightSearchParams] = useState<any>(null);
@@ -47,42 +47,10 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const launchFacultyDemo = async () => {
-    try {
-      const res = await fetch('/api/user/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ is_faculty_demo: true })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setUser(data.user);
-        setIsAuthenticated(true);
-        localStorage.setItem('aero_auth', 'true');
-        // Preload Chennai to Mumbai search
-        const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-        const demoParams = {
-          origin: 'MAA',
-          destination: 'BOM',
-          departure_date: tomorrow,
-          trip_type: 'one-way',
-          cabin_class: 'Economy',
-          passengers: { adults: 1, children: 0, infants: 0 },
-          special_fare: 'regular'
-        };
-        setFlightSearchParams(demoParams);
-        setCurrentPage('flights');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    } catch (err) {
-      console.error("Demo login error:", err);
-    }
-  };
-
   const handleLoginSuccess = (userData: any) => {
     setUser(userData);
     setIsAuthenticated(true);
-    localStorage.setItem('aero_auth', 'true');
+    localStorage.setItem('flytics_auth', 'true');
     setCurrentPage('home');
   };
 
@@ -110,24 +78,8 @@ function App() {
 
   const handleLogout = () => {
     setIsAuthenticated(false);
-    localStorage.removeItem('aero_auth');
-    setUser({
-      name: 'Guest Traveler',
-      email: 'guest@aero.local',
-      is_demo: false,
-      role: 'Guest',
-      preferences: {
-        preferred_origin: 'MAA',
-        preferred_destination: 'BOM',
-        cabin_class: 'Economy',
-        preferred_airline: '6E',
-        default_adults: 1,
-        special_fare: 'regular'
-      },
-      recent_searches: [],
-      saved_flights: [],
-      prediction_history: []
-    });
+    localStorage.removeItem('flytics_auth');
+    setUser(null);
   };
 
   // If not authenticated, render the Clean Landing Page
@@ -137,11 +89,10 @@ function App() {
         <LandingPage
           onEnterApp={() => {
             setIsAuthenticated(true);
-            localStorage.setItem('aero_auth', 'true');
+            localStorage.setItem('flytics_auth', 'true');
             setCurrentPage('home');
           }}
           onOpenAuth={() => setIsAuthModalOpen(true)}
-          onLaunchFacultyDemo={launchFacultyDemo}
         />
 
         <AuthModal
@@ -159,7 +110,6 @@ function App() {
         return (
           <Home
             onNavigate={handleNavigate}
-            onLaunchFacultyDemo={launchFacultyDemo}
             user={user}
           />
         );
@@ -186,7 +136,6 @@ function App() {
         return (
           <Home
             onNavigate={handleNavigate}
-            onLaunchFacultyDemo={launchFacultyDemo}
             user={user}
           />
         );
@@ -201,13 +150,13 @@ function App() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           
           {/* Logo & Platform Name: Clean, perfectly aligned and zero clipping */}
-          <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => handleNavigate('home')}>
+          <div className="flex items-center gap-3 cursor-pointer select-none shrink-0" onClick={() => handleNavigate('home')}>
             <div className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-bold shadow-sm shrink-0">
               <Plane size={18} className="transform -rotate-45" />
             </div>
-            <div className="flex flex-col text-left justify-center">
+            <div className="flex flex-col text-left justify-center whitespace-nowrap">
               <span className="font-bold text-base tracking-tight text-white leading-tight">
-                AeroProb
+                Flytics
               </span>
               <span className="text-[10px] text-zinc-400 font-medium tracking-wide uppercase leading-tight">
                 Flight Disruption Predictor
@@ -215,13 +164,13 @@ function App() {
             </div>
           </div>
 
-          {/* Navigation Bar Items (Removed clumsy landing page button) */}
+          {/* Navigation Bar Items */}
           <nav className="hidden md:flex items-center gap-1">
             {navItems.map(item => (
               <button
                 key={item.id}
                 onClick={() => handleNavigate(item.id)}
-                className={`px-3 py-1.5 rounded-lg flex items-center gap-2 text-xs font-medium transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg flex items-center gap-2 text-xs font-medium transition cursor-pointer whitespace-nowrap ${
                   currentPage === item.id 
                     ? 'bg-zinc-800 text-white border border-zinc-700 shadow-sm' 
                     : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
@@ -233,21 +182,12 @@ function App() {
             ))}
           </nav>
 
-          {/* Right Action Widgets: Faculty Demo Button & User Profile */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={launchFacultyDemo}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-zinc-200 hover:text-white text-xs font-semibold transition cursor-pointer shadow-sm"
-              title="One-click Faculty Demo: loads Dr. Sharma profile and MAA to BOM flight search"
-            >
-              <GraduationCap size={15} />
-              <span>Faculty Demo</span>
-            </button>
-
+          {/* Right Action Widgets: User Profile & Auth */}
+          <div className="flex items-center gap-3 shrink-0">
             {user?.name ? (
               <button
                 onClick={() => setIsProfileDrawerOpen(true)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition cursor-pointer"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition cursor-pointer whitespace-nowrap"
               >
                 <div className="w-6 h-6 rounded-md bg-white text-black flex items-center justify-center text-xs font-bold">
                   {user.name.charAt(0)}
@@ -280,7 +220,7 @@ function App() {
         <div className="max-w-7xl mx-auto px-6 text-zinc-500 text-xs flex flex-col md:flex-row justify-between items-center gap-4">
           <div>
             <p className="font-semibold text-zinc-300 text-sm">
-              AeroProb • Flight Delay & Cancellation Probability Predictor
+              Flytics • Flight Delay &amp; Cancellation Probability Predictor
             </p>
             <p className="mt-1 text-zinc-400">
               Grounded in 538,000+ US BTS flight operations, DGCA India official monthly OTP benchmarks, and Open-Meteo live weather telemetry.

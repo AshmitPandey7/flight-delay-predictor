@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import {
   BarChart3, CheckCircle2, ShieldCheck, Scale, BookOpen
 } from 'lucide-react';
+import { animate, stagger } from 'animejs';
 
 export default function Stats() {
   const [activeTab, setActiveTab] = useState<'model' | 'tests' | 'concepts'>('model');
@@ -26,6 +27,22 @@ export default function Stats() {
       });
   }, []);
 
+  useEffect(() => {
+    if (!loading) {
+      try {
+        animate('.anime-stat-block', {
+          opacity: [0, 1],
+          translateY: [14, 0],
+          duration: 420,
+          delay: stagger(55),
+          ease: 'outExpo'
+        });
+      } catch {
+        // ignore fallback
+      }
+    }
+  }, [loading, activeTab]);
+
   if (loading) {
     return (
       <div className="py-24 text-center text-zinc-400">
@@ -36,7 +53,7 @@ export default function Stats() {
   }
 
   if (error) {
-    return <div className="p-8 text-center text-rose-400">Failed to load statistics: {error}</div>;
+    return <div className="p-8 text-center text-white">Failed to load statistics: {error}</div>;
   }
 
   const lr = metrics?.logistic_regression_calibrated;
@@ -105,9 +122,9 @@ export default function Stats() {
         <div className="space-y-6">
           
           {/* Audit Verification Banner */}
-          <div className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
+          <div className="anime-stat-block p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="text-emerald-400 shrink-0" size={18} />
+              <CheckCircle2 className="text-white shrink-0" size={18} />
               <div>
                 <h4 className="text-xs font-semibold text-white uppercase tracking-wide">
                   Anti-Data Leakage Audit Passed
@@ -117,7 +134,7 @@ export default function Stats() {
                 </p>
               </div>
             </div>
-            <span className="hidden sm:inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700">
+            <span className="hidden sm:inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-white text-black">
               Verified Forward Holdout
             </span>
           </div>
@@ -209,7 +226,7 @@ export default function Stats() {
                   {perClass && Object.entries(perClass).map(([cName, row]: [string, any]) => (
                     <tr key={cName} className="hover:bg-zinc-900/50 transition">
                       <td className="py-2.5 px-3 font-semibold text-zinc-200">{cName}</td>
-                      <td className="py-2.5 px-3 font-mono text-emerald-400">{(row.precision * 100).toFixed(1)}%</td>
+                      <td className="py-2.5 px-3 font-mono text-white font-semibold">{(row.precision * 100).toFixed(1)}%</td>
                       <td className="py-2.5 px-3 font-mono text-zinc-200">{(row.recall * 100).toFixed(1)}%</td>
                       <td className="py-2.5 px-3 font-mono text-zinc-300">{(row.f1 * 100).toFixed(1)}%</td>
                       <td className="py-2.5 px-3 font-mono text-zinc-400">{row.support?.toLocaleString()}</td>
@@ -248,7 +265,7 @@ export default function Stats() {
                     </div>
                     <div className="flex justify-between items-baseline mb-2">
                       <span className="text-xs text-zinc-400">Empirical Reality:</span>
-                      <span className="text-xs font-bold text-emerald-400">{(pt.empirical_prob * 100).toFixed(1)}%</span>
+                      <span className="text-xs font-bold text-white">{(pt.empirical_prob * 100).toFixed(1)}%</span>
                     </div>
                     <div className="w-full bg-zinc-900 h-1 rounded-full overflow-hidden flex border border-zinc-800">
                       <div
@@ -284,7 +301,7 @@ export default function Stats() {
                         {weight > 0 ? 'Increases Delay Odds' : 'Reduces Delay Odds'}
                       </span>
                     </div>
-                    <span className={`text-xs font-mono font-bold ${weight > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                    <span className={`text-xs font-mono font-bold ${weight > 0 ? 'text-white' : 'text-zinc-400'}`}>
                       {weight > 0 ? `+${weight.toFixed(4)}` : weight.toFixed(4)}
                     </span>
                   </div>
@@ -305,13 +322,13 @@ export default function Stats() {
           </div>
 
           {Object.entries(hypoData.tests || {}).map(([key, test]: [string, any]) => (
-            <div key={key} className="p-5 rounded-xl bg-[#121214] border border-zinc-800 shadow-sm space-y-3">
+            <div key={key} className="anime-stat-block p-5 rounded-xl bg-[#121214] border border-zinc-800 shadow-sm space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-white">{test.name}</h3>
                 {test.decision && (
                   <span className={`px-2.5 py-0.5 rounded text-[11px] font-semibold ${
                     test.decision.includes('Reject H0')
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                      ? 'bg-white text-black font-bold'
                       : 'bg-zinc-800 text-zinc-400'
                   }`}>
                     {test.decision}
@@ -351,7 +368,7 @@ export default function Stats() {
                   {test.p_value !== undefined && (
                     <div className="flex justify-between">
                       <span className="text-zinc-500">p-value:</span>
-                      <span className={test.p_value < 0.05 ? "text-emerald-400 font-bold" : "text-zinc-300"}>
+                      <span className={test.p_value < 0.05 ? "text-white font-bold" : "text-zinc-400"}>
                         {test.p_value === 0 ? "< 0.0001" : test.p_value.toExponential(4)}
                       </span>
                     </div>
@@ -399,12 +416,12 @@ export default function Stats() {
               </p>
             </div>
 
-            <div className="p-5 rounded-xl bg-[#121214] border border-zinc-800 space-y-2">
-              <h3 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">2. Wilson Score Confidence Intervals</h3>
+            <div className="anime-stat-block p-5 rounded-xl bg-[#121214] border border-zinc-800 space-y-2">
+              <h3 className="text-xs font-semibold text-white uppercase tracking-wider">2. Wilson Score Confidence Intervals</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 For every probability shown in our UI, we compute the asymmetric 95% Wilson score interval:
               </p>
-              <div className="p-2.5 bg-zinc-950 rounded-lg border border-zinc-800 font-mono text-xs text-emerald-400">
+              <div className="p-2.5 bg-zinc-950 rounded-lg border border-zinc-800 font-mono text-xs text-white">
                 w = (p + z²/2n ± z·√(p(1-p)/n + z²/4n²)) / (1 + z²/n)
               </div>
               <p className="text-[11px] text-zinc-500">

@@ -15,19 +15,21 @@ from app.main import app
 client = TestClient(app)
 
 def test_complete_user_journey_chennai_to_mumbai():
-    # Step 1: Login via Faculty Demo Mode
-    login_resp = client.post("/api/user/login", json={"is_faculty_demo": True})
+    from datetime import datetime, timedelta
+    tomorrow_str = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
+
+    # Step 1: Login as Registered Member
+    login_resp = client.post("/api/user/login", json={"email": "member@flytics.in", "password": "pass", "name": "Aviation Member"})
     assert login_resp.status_code == 200
     user_data = login_resp.json()
-    assert user_data["user"]["name"] == "Dr. Sharma"
-    assert user_data["user"]["is_demo"] is True
+    assert user_data["user"]["name"] == "Aviation Member"
     assert user_data["user"]["preferences"]["preferred_origin"] == "MAA"
 
-    # Step 2: Search Chennai (MAA) to Mumbai (BOM)
+    # Step 2: Search Chennai (MAA) to Mumbai (BOM) for tomorrow
     search_payload = {
         "origin": "MAA",
         "destination": "BOM",
-        "departure_date": "2026-11-20",
+        "departure_date": tomorrow_str,
         "trip_type": "one-way",
         "cabin_class": "Economy",
         "passengers": {"adults": 1, "children": 0, "infants": 0},
@@ -40,9 +42,16 @@ def test_complete_user_journey_chennai_to_mumbai():
     assert res_data["origin"]["iata"] == "MAA"
     assert res_data["destination"]["iata"] == "BOM"
 
-    # Step 3: View flights and check delay probability properties
+    # Step 3: View flights and check delay probability & fare properties
     flights = res_data["flights"]
     assert len(flights) >= 8
+
+    # Verify next-day 6E 5093 fare aligns cleanly with live MakeMyTrip fare (₹8,473)
+    f_5093 = next((f for f in flights if f["flight_number"] == "6E 5093"), None)
+    assert f_5093 is not None
+    assert f_5093["dep_time"] == "05:30"
+    assert f_5093["arr_time"] == "07:35"
+    assert f_5093["price_inr"] == 8473
 
     # Verify at least one flight has Smart Recommendation flag
     smart_recommended = [f for f in flights if f.get("is_smart_recommended")]
@@ -63,6 +72,21 @@ def test_complete_user_journey_chennai_to_mumbai():
         # Booking links must exist
         assert "makemytrip" in fl["booking_links"]
         assert "airline_direct" in fl["booking_links"]
+        assert "tripType=O" in fl["booking_links"]["makemytrip"]
+
+        # Multi-cabin seat inventory checks
+        assert fl["total_capacity"] >= 150
+        assert fl["seats_left"] > 0
+        assert fl["seats_available_total"] >= fl["seats_left"]
+        assert "AVL " in fl["seats_status"]
+        assert len(fl["cabin_inventory"]) == 3
+        for cb in fl["cabin_inventory"]:
+            assert cb["seats_available"] > 0
+            assert "AVL " in cb["status"]
+            assert f"cabinClass={cb['code']}" in cb["makemytrip_url"]
+
+    # Verify curated MakeMyTrip-aligned flight schedule presence
+    assert any(f["flight_number"] == "6E 5093" and f["dep_time"] == "05:30" for f in flights)
 
     # Step 4: Compare Flights (Select first 3 flights)
     comp_flights = flights[:3]
@@ -131,3 +155,26 @@ def test_edge_case_missing_weather():
     data = resp.json()
     assert "probabilities" in data
     assert data["probabilities"]["ontime"]["probability"] > 0
+
+def test_round_trip_makemytrip_redirect():
+    payload = {
+        "origin": "DEL",
+        "destination": "BOM",
+        "departure_date": "2026-12-15",
+        "return_date": "2026-12-20",
+        "trip_type": "round-trip",
+        "cabin_class": "Business",
+        "passengers": {"adults": 2, "children": 1, "infants": 0},
+        "special_fare": "regular"
+    }
+    resp = client.post("/api/flights/search", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["trip_type"] == "round-trip"
+    first_fl = data["flights"][0]
+    mmt_url = first_fl["booking_links"]["makemytrip"]
+    assert "tripType=R" in mmt_url
+    assert "itinerary=DEL-BOM-15/12/2026_BOM-DEL-20/12/2026" in mmt_url
+    assert "paxType=A-2_C-1_I-0" in mmt_url
+    assert "cabinClass=B" in mmt_url
+    assert "ccde=IN&lang=eng" in mmt_url

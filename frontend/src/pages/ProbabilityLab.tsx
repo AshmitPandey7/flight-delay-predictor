@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Microscope, Loader2, Info, Filter } from 'lucide-react';
+import { animate, stagger } from 'animejs';
 
 interface VariableOption {
   id: string;
@@ -33,23 +34,15 @@ export default function ProbabilityLab() {
       .catch(console.error);
   }, []);
 
-  const handleVariableChange = (varId: string) => {
-    setSelectedVarId(varId);
-    const targetVar = variables.find(v => v.id === varId);
-    if (targetVar && targetVar.options.length > 0) {
-      setSelectedCondVal(targetVar.options[0].value);
-    }
-  };
-
-  const handleQuery = async () => {
+  const handleQuery = async (varId = selectedVarId, condVal = selectedCondVal) => {
     setLoading(true);
     try {
       const res = await fetch('/api/probability-lab/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          condition_type: selectedVarId,
-          condition_value: selectedCondVal
+          condition_type: varId,
+          condition_value: condVal
         })
       });
       const d = await res.json();
@@ -61,11 +54,37 @@ export default function ProbabilityLab() {
     }
   };
 
+  const handleVariableChange = (varId: string) => {
+    setSelectedVarId(varId);
+    const targetVar = variables.find(v => v.id === varId);
+    if (targetVar && targetVar.options.length > 0) {
+      const nextVal = targetVar.options[0].value;
+      setSelectedCondVal(nextVal);
+      handleQuery(varId, nextVal);
+    }
+  };
+
   useEffect(() => {
     if (variables.length > 0 && !queryResult) {
       handleQuery();
     }
   }, [variables]);
+
+  useEffect(() => {
+    if (queryResult) {
+      try {
+        animate('.anime-lab-card', {
+          opacity: [0, 1],
+          translateY: [14, 0],
+          duration: 420,
+          delay: stagger(65),
+          ease: 'outExpo'
+        });
+      } catch {
+        // ignore fallback
+      }
+    }
+  }, [queryResult]);
 
   if (!data) {
     return (
@@ -100,8 +119,8 @@ export default function ProbabilityLab() {
       
       <p className="text-zinc-400 mb-6 max-w-3xl leading-relaxed text-xs">
         Explore how conditioning on specific pre-departure variables alters flight outcome likelihoods.
-        We contrast the unconditional <strong>Marginal Probability</strong> $P(Y)$ against the 
-        <strong> Conditional Probability</strong> $P(Y \mid C)$ using official operations and 
+        We contrast the unconditional <strong className="text-white">Marginal Probability</strong> <code className="text-zinc-200 font-mono">P(Y)</code> against the 
+        <strong className="text-white"> Conditional Probability</strong> <code className="text-zinc-200 font-mono">P(Y | C)</code> using official operations and 
         95% Wilson confidence intervals.
       </p>
 
@@ -125,19 +144,19 @@ export default function ProbabilityLab() {
           <ul className="space-y-2 text-xs">
             <li className="flex justify-between items-center p-2 bg-zinc-950 border border-zinc-800/80 rounded-lg">
               <span className="font-medium text-zinc-300">P(On-Time)</span>
-              <span className="font-mono font-semibold text-emerald-400">
+              <span className="font-mono font-semibold text-white">
                 {(mOutcome['On-Time'].prob * 100).toFixed(1)}% <span className="text-[10px] text-zinc-500 font-normal">({mOutcome['On-Time'].count.toLocaleString()})</span>
               </span>
             </li>
             <li className="flex justify-between items-center p-2 bg-zinc-950 border border-zinc-800/80 rounded-lg">
               <span className="font-medium text-zinc-300">P(Delayed &gt; 15m)</span>
-              <span className="font-mono font-semibold text-amber-400">
+              <span className="font-mono font-semibold text-zinc-200">
                 {(mOutcome['Delayed'].prob * 100).toFixed(1)}% <span className="text-[10px] text-zinc-500 font-normal">({mOutcome['Delayed'].count.toLocaleString()})</span>
               </span>
             </li>
             <li className="flex justify-between items-center p-2 bg-zinc-950 border border-zinc-800/80 rounded-lg">
               <span className="font-medium text-zinc-300">P(Cancelled)</span>
-              <span className="font-mono font-semibold text-rose-400">
+              <span className="font-mono font-semibold text-zinc-400">
                 {(mOutcome['Cancelled'].prob * 100).toFixed(1)}% <span className="text-[10px] text-zinc-500 font-normal">({mOutcome['Cancelled'].count.toLocaleString()})</span>
               </span>
             </li>
@@ -161,19 +180,19 @@ export default function ProbabilityLab() {
           <ul className="space-y-2 text-xs">
             <li className="flex justify-between items-center p-2 bg-zinc-950 border border-zinc-800/80 rounded-lg">
               <span className="font-medium text-zinc-300">P(Delayed | Clear Sky)</span>
-              <span className="font-mono font-semibold text-emerald-400">
+              <span className="font-mono font-semibold text-white">
                 {(conditionals['P(Delayed | Clear)'] * 100).toFixed(1)}%
               </span>
             </li>
             <li className="flex justify-between items-center p-2 bg-zinc-950 border border-zinc-800/80 rounded-lg">
               <span className="font-medium text-zinc-300">P(Delayed | Moderate Rain/Wind)</span>
-              <span className="font-mono font-semibold text-amber-400">
+              <span className="font-mono font-semibold text-zinc-200">
                 {(conditionals['P(Delayed | Moderate)'] * 100).toFixed(1)}%
               </span>
             </li>
             <li className="flex justify-between items-center p-2 bg-zinc-950 border border-zinc-800/80 rounded-lg">
               <span className="font-medium text-zinc-300">P(Delayed | Severe Winter Storm/Fog)</span>
-              <span className="font-mono font-semibold text-rose-400">
+              <span className="font-mono font-semibold text-white bg-zinc-900 px-2 py-0.5 rounded border border-zinc-700">
                 {(conditionals['P(Delayed | Severe_Storm_Fog)'] * 100).toFixed(1)}%
               </span>
             </li>
@@ -204,7 +223,7 @@ export default function ProbabilityLab() {
             <select 
               value={selectedVarId} 
               onChange={(e) => handleVariableChange(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-zinc-500 transition text-xs font-medium cursor-pointer"
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-zinc-500 transition text-xs font-medium cursor-pointer [color-scheme:dark]"
             >
               {variables.map(v => (
                 <option key={v.id} value={v.id}>
@@ -220,8 +239,12 @@ export default function ProbabilityLab() {
             </label>
             <select 
               value={selectedCondVal} 
-              onChange={(e) => setSelectedCondVal(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-zinc-500 transition text-xs font-medium cursor-pointer"
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                setSelectedCondVal(nextVal);
+                handleQuery(selectedVarId, nextVal);
+              }}
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-zinc-500 transition text-xs font-medium cursor-pointer [color-scheme:dark]"
             >
               {activeVar?.options.map(opt => (
                 <option key={opt.value} value={opt.value}>
@@ -233,7 +256,7 @@ export default function ProbabilityLab() {
           
           <div className="md:col-span-2">
             <button 
-              onClick={handleQuery}
+              onClick={() => handleQuery()}
               disabled={loading}
               className="w-full h-[36px] bg-white hover:bg-zinc-200 text-black font-semibold rounded-lg flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer text-xs"
             >
@@ -259,11 +282,11 @@ export default function ProbabilityLab() {
             
             <div className="grid md:grid-cols-3 gap-3">
               
-              <div className="bg-zinc-950 p-4 rounded-lg border border-zinc-800 text-center">
-                <h4 className="text-emerald-400 text-xs font-semibold mb-1 uppercase tracking-wider">
+              <div className="anime-lab-card bg-zinc-950 p-4 rounded-lg border border-zinc-800 text-center">
+                <h4 className="text-white text-xs font-semibold mb-1 uppercase tracking-wider">
                   P(On-Time | Condition)
                 </h4>
-                <div className="text-2xl font-bold text-white">
+                <div className="text-2xl font-bold text-white font-mono">
                   {(queryResult.p_ontime.probability * 100).toFixed(1)}%
                 </div>
                 <div className="text-xs text-zinc-400 mt-1">
@@ -271,11 +294,11 @@ export default function ProbabilityLab() {
                 </div>
               </div>
 
-              <div className="bg-zinc-950 p-4 rounded-lg border border-zinc-800 text-center">
-                <h4 className="text-amber-400 text-xs font-semibold mb-1 uppercase tracking-wider">
+              <div className="anime-lab-card bg-zinc-950 p-4 rounded-lg border border-zinc-800 text-center">
+                <h4 className="text-zinc-300 text-xs font-semibold mb-1 uppercase tracking-wider">
                   P(Delayed &gt; 15m | Condition)
                 </h4>
-                <div className="text-2xl font-bold text-white">
+                <div className="text-2xl font-bold text-zinc-100 font-mono">
                   {(queryResult.p_delayed.probability * 100).toFixed(1)}%
                 </div>
                 <div className="text-xs text-zinc-400 mt-1">
@@ -283,11 +306,11 @@ export default function ProbabilityLab() {
                 </div>
               </div>
 
-              <div className="bg-zinc-950 p-4 rounded-lg border border-zinc-800 text-center">
-                <h4 className="text-rose-400 text-xs font-semibold mb-1 uppercase tracking-wider">
+              <div className="anime-lab-card bg-zinc-950 p-4 rounded-lg border border-zinc-800 text-center">
+                <h4 className="text-zinc-400 text-xs font-semibold mb-1 uppercase tracking-wider">
                   P(Cancelled | Condition)
                 </h4>
-                <div className="text-2xl font-bold text-white">
+                <div className="text-2xl font-bold text-zinc-300 font-mono">
                   {(queryResult.p_cancelled.probability * 100).toFixed(1)}%
                 </div>
                 <div className="text-xs text-zinc-400 mt-1">
@@ -300,8 +323,8 @@ export default function ProbabilityLab() {
             {/* Plain-English Mathematical Distinction */}
             <div className="mt-4 p-3.5 rounded-lg bg-zinc-900/60 border border-zinc-800 text-xs text-zinc-400 leading-relaxed">
               <strong className="text-zinc-200">Statistical Interpretation: </strong>
-              These figures denote empirical single-variable conditional frequencies $P(Y \mid C)$ across hundreds of thousands of commercial operations. 
-              While descriptive frequencies illustrate macro-level operational risks, individual flight predictions in AeroProb synthesize multivariable features 
+              These figures denote empirical single-variable conditional frequencies <code className="text-zinc-200 font-mono">P(Y | C)</code> across hundreds of thousands of commercial operations. 
+              While descriptive frequencies illustrate macro-level operational risks, individual flight predictions in Flytics synthesize multivariable features 
               (route distance, origin congestion, historical airline reliability, and Open-Meteo telemetry) through calibrated multivariable logistic regression.
             </div>
 

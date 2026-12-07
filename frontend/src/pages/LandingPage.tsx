@@ -1,20 +1,18 @@
 import { useEffect, useRef } from 'react';
 import {
-  Plane, ArrowRight, ShieldCheck, Sparkles, CloudRain,
-  GraduationCap, LogIn, ChevronRight, Compass, Activity
+  Plane, ArrowRight, ShieldCheck, CloudRain,
+  LogIn, ChevronRight, Compass, Activity
 } from 'lucide-react';
 import { animate, stagger } from 'animejs';
 
 interface LandingPageProps {
   onEnterApp: () => void;
   onOpenAuth: () => void;
-  onLaunchFacultyDemo: () => void;
 }
 
 export default function LandingPage({
   onEnterApp,
-  onOpenAuth,
-  onLaunchFacultyDemo
+  onOpenAuth
 }: LandingPageProps) {
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -22,52 +20,59 @@ export default function LandingPage({
     try {
       animate('.anime-hero-badge', {
         opacity: [0, 1],
-        translateY: [-15, 0],
-        duration: 700,
+        translateY: [-14, 0],
+        duration: 650,
         ease: 'outExpo'
       });
 
       animate('.anime-hero-title', {
         opacity: [0, 1],
-        translateY: [25, 0],
-        duration: 800,
+        translateY: [24, 0],
+        duration: 750,
         ease: 'outExpo',
-        delay: 150
+        delay: 120
       });
 
       animate('.anime-hero-desc', {
         opacity: [0, 1],
-        translateY: [20, 0],
-        duration: 800,
+        translateY: [18, 0],
+        duration: 750,
         ease: 'outExpo',
-        delay: 250
+        delay: 220
       });
 
       animate('.anime-hero-btn', {
         opacity: [0, 1],
         scale: [0.96, 1],
-        duration: 700,
+        duration: 650,
         ease: 'outExpo',
-        delay: 350
+        delay: 320
       });
 
       animate('.anime-feature-card', {
         opacity: [0, 1],
-        translateY: [20, 0],
-        duration: 700,
+        translateY: [22, 0],
+        duration: 680,
         ease: 'outExpo',
-        delay: stagger(100, { start: 450 })
+        delay: stagger(90, { start: 400 })
       });
 
       animate('.anime-floating-plane', {
         translateY: [-4, 4],
-        duration: 3000,
+        duration: 3200,
         ease: 'inOutSine',
         alternate: true,
         loop: true
       });
-    } catch (e) {
-      console.warn("Anime.js animation initialized safely", e);
+
+      animate('.anime-route-dash', {
+        strokeDashoffset: [24, 0],
+        duration: 1800,
+        ease: 'linear',
+        loop: true
+      });
+    } catch {
+      // ignore fallback
     }
   }, []);
 
@@ -85,7 +90,7 @@ export default function LandingPage({
             </div>
             <div className="flex flex-col text-left justify-center">
               <span className="font-bold text-base tracking-tight text-white leading-tight">
-                AeroProb
+                Flytics
               </span>
               <span className="text-[10px] text-zinc-400 font-medium tracking-wide uppercase leading-tight">
                 Flight Disruption Predictor
@@ -102,15 +107,6 @@ export default function LandingPage({
           {/* Actions */}
           <div className="flex items-center gap-3">
             <button
-              onClick={onLaunchFacultyDemo}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-zinc-200 hover:text-white text-xs font-semibold transition cursor-pointer shadow-sm"
-              title="One-click Faculty Demo: Instant Chennai to Mumbai evaluation"
-            >
-              <GraduationCap size={15} />
-              <span>Faculty Demo</span>
-            </button>
-
-            <button
               onClick={onOpenAuth}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-black hover:bg-zinc-200 text-xs font-semibold transition shadow-sm cursor-pointer"
             >
@@ -124,19 +120,19 @@ export default function LandingPage({
 
       {/* Hero Section */}
       <section ref={heroRef} className="relative w-full overflow-hidden border-b border-zinc-800">
-        <div className="absolute inset-0 opacity-15 bg-[url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop')] bg-cover bg-center mix-blend-luminosity"></div>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-[#09090b]/90 to-[#09090b]"></div>
+        <div className="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop')] bg-cover bg-center grayscale"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-[#09090b]/90 to-[#09090b]"></div>
 
-        <div className="relative max-w-5xl mx-auto px-6 pt-20 pb-28 flex flex-col items-center text-center">
+        <div className="relative max-w-5xl mx-auto px-6 pt-20 pb-24 flex flex-col items-center text-center">
           
           {/* Top Badge */}
           <div className="anime-hero-badge inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-medium mb-6">
-            <Sparkles size={13} className="text-zinc-400" />
-            <span>Calibrated Machine Learning & Bayes' Theorem Architecture</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            <span>Calibrated ML • Live Seat Availability • Bayes' Theorem</span>
           </div>
 
           {/* Headline */}
-          <h1 className="anime-hero-title text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-5 max-w-4xl leading-[1.1]">
+          <h1 className="anime-hero-title text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-5 max-w-4xl leading-[1.08]">
             Fly Smarter. <br />
             <span className="text-zinc-400">
               Travel with Confidence.
@@ -145,9 +141,8 @@ export default function LandingPage({
 
           {/* Subtitle */}
           <p className="anime-hero-desc text-sm sm:text-lg text-zinc-400 mb-8 max-w-2xl leading-relaxed">
-            Airlines publish flight timetables, but never your probability of on-time arrival. 
-            AeroProb analyzes real historical operations, live Open-Meteo meteorological telemetry, 
-            and DGCA India benchmarks to predict calibrated On-Time, Delay, and Cancellation probabilities.
+            Search live MakeMyTrip-aligned flight timetables with real-time cabin seat availability, 
+            live Open-Meteo weather telemetry, and calibrated On-Time, Delay, and Cancellation probabilities.
           </p>
 
           {/* Call-To-Action Buttons */}
@@ -156,16 +151,16 @@ export default function LandingPage({
               onClick={onEnterApp}
               className="px-6 py-3 bg-white hover:bg-zinc-200 text-black font-semibold rounded-xl text-xs transition-all shadow-md flex items-center gap-2 cursor-pointer"
             >
-              <span>Explore Flights & Predict Delays</span>
+              <span>Explore Flights &amp; Seat Availability</span>
               <ArrowRight size={15} />
             </button>
 
             <button
-              onClick={onLaunchFacultyDemo}
+              onClick={onOpenAuth}
               className="px-5 py-3 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 font-semibold rounded-xl text-xs transition flex items-center gap-2 cursor-pointer shadow-sm"
             >
-              <GraduationCap size={15} />
-              <span>Launch 1-Click Faculty Demo</span>
+              <LogIn size={15} />
+              <span>Sign In / Register</span>
             </button>
 
             <a
@@ -177,37 +172,62 @@ export default function LandingPage({
             </a>
           </div>
 
-          {/* Decorative Floating Aircraft Card */}
-          <div className="anime-floating-plane w-full max-w-2xl p-5 rounded-2xl bg-[#121214] border border-zinc-800 shadow-xl text-left">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-xs border border-zinc-800">
+          {/* Decorative Floating Monochrome Flight Card with Animated Route Line */}
+          <div className="anime-floating-plane w-full max-w-2xl p-5 rounded-2xl bg-[#121214] border border-zinc-800 shadow-2xl text-left">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-3.5">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-bold text-xs">
                   6E
                 </div>
                 <div>
-                  <h4 className="font-semibold text-white text-xs">IndiGo 6E 2041</h4>
-                  <p className="text-[11px] text-zinc-500">Chennai (MAA) → Mumbai (BOM) • Airbus A321neo</p>
+                  <h4 className="font-semibold text-white text-xs">IndiGo 6E 5093 • 05:30 → 07:35</h4>
+                  <p className="text-[11px] text-zinc-400">Chennai (MAA) → Mumbai (BOM) • Airbus A320neo</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-900 text-white border border-zinc-700">
+                  AVL 28 Seats
+                </span>
+                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-white text-black">
                   Low Risk
                 </span>
-                <span className="text-xs font-bold text-white">₹4,250</span>
+                <span className="text-xs font-bold text-white ml-1">₹8,473</span>
               </div>
             </div>
 
-            {/* Segmented Probability Bar */}
+            {/* Animated SVG Route Telemetry */}
+            <div className="py-3 flex items-center justify-between gap-4 border-b border-zinc-800/60">
+              <span className="text-xs font-mono font-bold text-white">MAA T1</span>
+              <div className="flex-1 flex items-center">
+                <svg className="w-full h-5" viewBox="0 0 240 20" fill="none">
+                  <line
+                    x1="4"
+                    y1="10"
+                    x2="236"
+                    y2="10"
+                    stroke="#3f3f46"
+                    strokeWidth="1.5"
+                    strokeDasharray="6 6"
+                    className="anime-route-dash"
+                  />
+                  <circle cx="4" cy="10" r="2.5" fill="#ffffff" />
+                  <circle cx="236" cy="10" r="2.5" fill="#ffffff" />
+                </svg>
+              </div>
+              <span className="text-xs font-mono font-bold text-white">BOM T2</span>
+            </div>
+
+            {/* Monochrome Segmented Probability Bar */}
             <div className="mt-3.5 space-y-1.5">
               <div className="w-full h-2 rounded-full bg-zinc-900 overflow-hidden flex border border-zinc-800">
-                <div style={{ width: '84.2%' }} className="bg-emerald-500 h-full" title="84.2% On-Time"></div>
-                <div style={{ width: '13.6%' }} className="bg-amber-500 h-full" title="13.6% Delayed"></div>
-                <div style={{ width: '2.2%' }} className="bg-rose-500 h-full" title="2.2% Cancelled"></div>
+                <div style={{ width: '84.2%' }} className="bg-white h-full" title="84.2% On-Time"></div>
+                <div style={{ width: '14.5%' }} className="bg-zinc-400 h-full" title="14.5% Delayed"></div>
+                <div style={{ width: '1.3%' }} className="bg-zinc-700 h-full" title="1.3% Cancelled"></div>
               </div>
-              <div className="flex justify-between text-xs text-zinc-300 pt-1">
-                <span>On-Time: <strong className="text-emerald-400 font-semibold">84.2%</strong> [95% CI: 83.1% - 85.3%]</span>
-                <span>Delayed (&gt;15m): <strong className="text-amber-400 font-semibold">13.6%</strong></span>
-                <span>Cancelled: <strong className="text-rose-400 font-semibold">2.2%</strong></span>
+              <div className="flex flex-wrap justify-between text-xs text-zinc-400 pt-1">
+                <span>On-Time: <strong className="text-white font-semibold">84.2%</strong> [95% CI: 83.1% – 85.3%]</span>
+                <span>Delayed (&gt;15m): <strong className="text-zinc-200 font-semibold">14.5%</strong></span>
+                <span>Cancelled: <strong className="text-zinc-400 font-semibold">1.3%</strong></span>
               </div>
             </div>
           </div>
@@ -224,11 +244,11 @@ export default function LandingPage({
               End-to-End Pipeline
             </span>
             <h2 className="text-2xl sm:text-4xl font-bold text-white mb-2">
-              How AeroProb Solves Uncertainty
+              How Flytics Solves Uncertainty
             </h2>
             <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-              Combining pre-departure scheduled route characteristics with live meteorological data 
-              and official DGCA priors to calculate true posterior probabilities.
+              Combining MakeMyTrip-aligned schedules, live cabin seat inventory, meteorological data,
+              and official DGCA priors to compute true posterior probabilities.
             </p>
           </div>
 
@@ -239,13 +259,13 @@ export default function LandingPage({
                 <div className="w-10 h-10 rounded-lg bg-zinc-900 text-white flex items-center justify-center mb-4 border border-zinc-800">
                   <Compass size={20} />
                 </div>
-                <h3 className="text-base font-semibold text-white mb-2">1. Flight Search & Timetable</h3>
+                <h3 className="text-base font-semibold text-white mb-2">1. Timetable & Seat Inventory</h3>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Search across top Indian metro airports (Chennai, Mumbai, Delhi, Bengaluru, Hyderabad) and international gateways with MakeMyTrip-style convenience and authentic scheduled airline routes.
+                  Search scheduled Indian metro corridors with live MakeMyTrip-matching departure times, cabin class seat inventory (`AVL`), interactive seat maps, and direct MakeMyTrip booking links.
                 </p>
               </div>
               <div className="mt-6 pt-3 border-t border-zinc-800/80 text-xs text-zinc-300 font-medium">
-                Verified Carrier Networks
+                MakeMyTrip-Aligned Timetables
               </div>
             </div>
 
@@ -293,10 +313,10 @@ export default function LandingPage({
               Integrity First
             </span>
             <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
-              Strict Zero-Fabricated Data Architecture
+              Strict Zero-Leakage Data Architecture
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              Every probability, baseline prior, and hypothesis test stems from verifiable, authentic government datasets:
+              Every probability, baseline prior, and hypothesis test stems from verifiable government aviation records:
             </p>
             
             <ul className="space-y-3.5 text-xs text-zinc-400">
@@ -306,11 +326,11 @@ export default function LandingPage({
               </li>
               <li className="flex items-start gap-2.5">
                 <ShieldCheck size={16} className="text-white shrink-0 mt-0.5" />
-                <span><strong className="text-zinc-200">Directorate General of Civil Aviation (DGCA) India:</strong> Official published airline OTP reports calibrating priors for IndiGo, Air India, Akasa Air, and SpiceJet.</span>
+                <span><strong className="text-zinc-200">Directorate General of Civil Aviation (DGCA) India:</strong> Official published airline OTP reports calibrating priors for IndiGo, Air India, Akasa Air, Air India Express, and SpiceJet.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <ShieldCheck size={16} className="text-white shrink-0 mt-0.5" />
-                <span><strong className="text-zinc-200">Open-Meteo High-Resolution APIs:</strong> Live observed meteorological data and forecast telemetry queried dynamically by airport lat/lon coordinates.</span>
+                <span><strong className="text-zinc-200">Open-Meteo High-Resolution APIs:</strong> Live observed meteorological data and forecast telemetry queried dynamically by airport coordinates.</span>
               </li>
             </ul>
 
@@ -363,15 +383,15 @@ export default function LandingPage({
               <Plane size={15} className="transform -rotate-45" />
             </div>
             <div>
-              <p className="font-semibold text-zinc-300">AeroProb Aviation Intelligence Platform</p>
+              <p className="font-semibold text-zinc-300">Flytics Aviation Intelligence Platform</p>
               <p>Predicting flight delays & cancellations with calibrated statistics.</p>
             </div>
           </div>
 
           <div className="flex items-center gap-5">
-            <button onClick={onLaunchFacultyDemo} className="hover:text-white transition font-medium cursor-pointer">
-              Faculty Demo Mode
-            </button>
+            <a href="#how-it-works" className="hover:text-white transition font-medium">
+              Architecture
+            </a>
             <button onClick={onEnterApp} className="hover:text-white transition font-medium cursor-pointer">
               Flight Search
             </button>
